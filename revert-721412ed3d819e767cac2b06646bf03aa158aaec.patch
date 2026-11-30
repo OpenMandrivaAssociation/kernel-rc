@@ -13,8 +13,8 @@ diff -up linux-6.13-rc1/drivers/staging/Kconfig.26~ linux-6.13-rc1/drivers/stagi
 diff -up linux-6.13-rc1/drivers/staging/Makefile.26~ linux-6.13-rc1/drivers/staging/Makefile
 --- linux-6.13-rc1/drivers/staging/Makefile.26~	2024-12-02 00:54:24.483099059 +0100
 +++ linux-6.13-rc1/drivers/staging/Makefile	2024-12-02 00:55:56.404192044 +0100
-@@ -7,6 +7,7 @@ obj-$(CONFIG_OCTEON_ETHERNET)	+= octeon/
- obj-$(CONFIG_VME_BUS)		+= vme_user/
+@@ -5,6 +5,7 @@
+ obj-$(CONFIG_OCTEON_ETHERNET)	+= octeon/
  obj-$(CONFIG_IIO)		+= iio/
  obj-$(CONFIG_FB_SM750)		+= sm750fb/
 +obj-$(CONFIG_ASHMEM)		+= android/

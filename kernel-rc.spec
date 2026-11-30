@@ -480,9 +480,10 @@ Patch217:	acpi-chipset-workarounds-shouldnt-be-necessary-on-non-x86.patch
 Patch218:	amdgpu-ignore-min-pcap.patch
 # Imported from Nobara. Enable full AMD GPU controls like fan speed etc (needed for corectrl and others)
 Patch219:	https://raw.githubusercontent.com/Nobara-Project/rpm-sources/main/baseos/kernel/6.7.6/0001-Set-amdgpu.ppfeaturemask-0xffffffff-as-default.patch
-# drm/amd#5339: KWin 6.7 picks advertised RA24 (RGBA8888) and amdgpu rejects it
-Patch220:	drm-amd-display-add-RGBA8888-format.patch
-Patch221:	drm-amd-display-fix-DCE-crossbar-for-RGBA8888.patch
+# drm/amd#5339: KWin 6.7 picks advertised RA24 (RGBA8888) and amdgpu rejects it.
+# 7.4-rc5 already has SURFACE_PIXEL_FORMAT_GRPH_RGBA8888.
+#Patch220:	drm-amd-display-add-RGBA8888-format.patch
+#Patch221:	drm-amd-display-fix-DCE-crossbar-for-RGBA8888.patch
 # 7.4 moved include/drm/drm_fb_helper.h. VirtualBox, NVIDIA and EVDI
 # still include that path. The declarations themselves did not change.
 Patch222:	linux-7.4-drm-fb-helper-shim.patch
