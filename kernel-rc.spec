@@ -251,7 +251,7 @@
 Summary:	Linux kernel built for %{distribution}
 Name:		kernel%{?relc:-rc}
 Version:	%{kernelversion}.%{patchlevel}%{?sublevel:.%{sublevel}}
-Release:	%{?relc:0.rc%{relc}.}4
+Release:	%{?relc:0.rc%{relc}.}5
 License:	GPL-2.0
 Group:		System/Kernel and hardware
 ExclusiveArch:	%{ix86} %{x86_64} %{armx} %{riscv} %{loongarch64}
@@ -438,7 +438,7 @@ Source1020:	https://github.com/Numerio/Nexus/archive/refs/heads/main.tar.gz#/nex
 #Patch1021:	nexus-compile.patch
 
 # Nvidia GPU driver
-%define nvidia_version 620.73.04
+%define nvidia_version 620.85.02
 Source1030:	https://github.com/NVIDIA/open-gpu-kernel-modules/archive/refs/tags/%{nvidia_version}.tar.gz
 # Script to internalize nvidia modules
 Source1031:	install-to-kernel-tree.sh
@@ -449,7 +449,7 @@ Source1033:	nvidia-symvers-location.patch
 Source1034:	nvidia-gpio-const.patch
 # 615 passes the dmem region name as a printf format. Force "%s".
 Source1035:	nvidia-dmem-cgroup-init.patch
-# 620.73.04 tests VM_IO|VM_DONTEXPAND|VM_PFNMAP|VM_MIXEDMAP and
+# 620.85.02 tests VM_IO|VM_DONTEXPAND|VM_PFNMAP|VM_MIXEDMAP and
 # nv_vma_is_hugetlb(). nvidia-uvm-hmm-7.4.patch no longer applies.
 
 # Assorted fixes
