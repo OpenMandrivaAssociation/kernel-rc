@@ -187,7 +187,7 @@
 %define kernelversion 7
 %define patchlevel 4
 %define sublevel 0
-%define relc 5
+%define relc 6
 
 # Having different top level names for packges means that you have to remove
 # them by hard :(
