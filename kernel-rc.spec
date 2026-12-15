@@ -187,7 +187,7 @@
 %define kernelversion 7
 %define patchlevel 4
 %define sublevel 0
-%define relc 6
+%define relc 7
 
 # Having different top level names for packges means that you have to remove
 # them by hard :(
@@ -633,7 +633,6 @@ BuildRequires:	bison
 BuildRequires:	binutils
 BuildRequires:	hostname
 BuildRequires:	gnutar
-BuildRequires:	clang
 BuildRequires:	llvm
 BuildRequires:	lld
 BuildRequires:	pkgconfig(libcap)
@@ -769,13 +768,18 @@ Provides:	kernel-release
 Provides:	kernel-release-${flavour}
 Provides:	installonlypkg(kernel)
 Recommends:	iw
+Recommends:	dracut >= 047
+# %{arm} is 32-bit only and boots with U-Boot. aarch64 is in %{armx}.
+# rpm has no %elifnarch.
 %ifarch %{ix86} %{x86_64}
 Requires(post):	grub2 >= 2.02-27
+%endif
+%ifnarch %{ix86} %{x86_64} %{arm}
+Suggests:	grub2
 %endif
 %ifnarch %{armx}
 Recommends:	cpupower
 Recommends:	microcode-intel
-Suggests:	dracut >= 047
 %endif
 %ifarch %{ix86}
 Conflicts:	arch(x86_64)
@@ -791,12 +795,11 @@ Suggests:	microcode-intel
 
 %posttrans -n %{name}-${flavour} -f kernel_files.${flavour}-posttrans
 %postun -n %{name}-${flavour} -f kernel_files.${flavour}-postun
-# Once per transaction, after every payload that dropped files under this
-# kernel's module tree (the flavour package itself and kernel-*-modules-*).
-# dracut resolves a .ko.zst it found on disk through modules.dep; split
-# modules such as nvidia are invisible to it until depmod has run, and
-# running dracut from each module %%posttrans would rebuild the initrd
-# once per subpackage.
+# Once per transaction, and after %%posttrans, so DKMS modules from
+# %%posttrans are on disk. Set off by any file installed or removed under
+# the modules directory below: this package, kernel-*-modules-*, or a
+# third-party module package. dracut resolves a .ko.zst through
+# modules.dep, so depmod runs first.
 %transfiletriggerin -n %{name}-${flavour} -f kernel_files.${flavour}-modtrigger -- %{_modulesdir}/%{version}-${flavour}-%{release}%{disttag}/kernel
 %transfiletriggerpostun -n %{name}-${flavour} -f kernel_files.${flavour}-modtrigger -- %{_modulesdir}/%{version}-${flavour}-%{release}%{disttag}/kernel
 
@@ -1901,17 +1904,16 @@ EOF
 cat ../kernel_exclude_debug_files.$kernel_flavour >> $kernel_files
 %endif
 
-### depmod + initrd. Not in %posttrans: that runs before we know every
-### kernel-*-modules-* package in this transaction is unpacked, and it
-### runs before DKMS below. The transfiletrigger at the end of the
-### transaction sees both.
+### depmod + initrd. The transfiletrigger runs after %posttrans, so the
+### DKMS modules installed below are already on disk. It also runs when
+### any package installs or removes a file under /lib/modules/<kver>/kernel,
+### including kernel-*-modules-* and third-party module packages.
+### Once per transaction.
 cat > $kernel_files-modtrigger <<EOF
 if [ -e /boot/vmlinuz-%{version}-$kernel_flavour-%{release}%{disttag} ]; then
 [ -x %{_bindir}/depmod ] && %{_bindir}/depmod -a %{version}-$kernel_flavour-%{release}%{disttag}
-%ifnarch %{armx} %{riscv}
 [ -x %{_bindir}/dracut ] && %{_bindir}/dracut -f --kver %{version}-$kernel_flavour-%{release}%{disttag}
 [ -x %{_bindir}/update-grub2 ] && %{_bindir}/update-grub2 ||:
-%endif
 %ifarch %{aarch64}
 if [ -d /boot/efi ] && [ -x %{_bindir}/kernel-install ]; then
 	%{_bindir}/kernel-install add %{version}-$kernel_flavour-%{release}%{disttag} %{_modulesdir}/%{version}-$kernel_flavour-%{release}%{disttag}/vmlinuz
